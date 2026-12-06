@@ -56,8 +56,9 @@ class WakuNodeManager:
     def start_node(self, name, host_port_base, extra_args=None):
         logger.info(f"Starting {name}...")
         ports = []
-        for offset in range(4):  # rest, tcp, websocket, discv5 udp
+        for offset in range(3):  # rest, tcp, websocket
             ports += ["-p", f"{host_port_base + offset}:{21161 + offset}"]
+        ports += ["-p", f"{host_port_base + 3}:21164/udp"]  # discv5 is UDP
         try:
             result = subprocess.run(
                 ["docker", "run", "-d", "--rm", "--name", name, "--network", NETWORK_NAME]
