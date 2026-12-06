@@ -246,9 +246,12 @@ class WakuNodeManager:
             peers = response.json()
             if not isinstance(peers, list):
                 peers = []
-            logger.info(f"Found {len(peers)} peers: {response.text}")
+            # The peer store also lists known but disconnected peers (e.g. the static node)
+            peers = [p for p in peers
+                     if any(proto.get("connected") for proto in p.get("protocols", []))]
+            logger.info(f"Found {len(peers)} connected peers: {response.text}")
             return True, peers
-        except requests.exceptions.RequestException as e:
+        except (requests.exceptions.RequestException, ValueError, AttributeError) as e:
             logger.error(f"Failed to get peers info: {e}")
             return False, []
 
