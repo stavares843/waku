@@ -1,6 +1,7 @@
 import base64
 import logging
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -109,12 +110,13 @@ class WakuNodeManager:
         return addr
 
     def stop_waku_node(self, container_name):
-        # Containers run with --rm, so stopping also removes them.
-        logger.info(f"Stopping container {container_name}...")
-        result = subprocess.run(["docker", "stop", container_name],
+        # rm -f also removes containers that were created but failed to start
+        # (e.g. host port in use), which --rm and docker stop leave behind.
+        logger.info(f"Removing container {container_name}...")
+        result = subprocess.run(["docker", "rm", "-f", container_name],
                                 capture_output=True, text=True)
         if result.returncode == 0:
-            logger.info(f"Container {container_name} stopped")
+            logger.info(f"Container {container_name} removed")
         elif "No such container" not in result.stderr:
             logger.error(f"Error stopping container {container_name}: {result.stderr}")
 
@@ -346,6 +348,9 @@ def main():
     test_topic = "/my-app/2/chatroom-1/proto"
     logger.info(f"Starting Waku Node Test Suite with image {NWAKU_IMAGE}")
     logger.info("=" * 60)
+
+    # Treat SIGTERM (kill, CI cancel) like Ctrl+C so cleanup still runs
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
 
     try:
         run_tests(manager, test_topic)
