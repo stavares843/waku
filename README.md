@@ -42,7 +42,7 @@ Example: `NWAKU_IMAGE=wakuorg/nwaku:v0.39.2 python3 test_suite.py`. Only v0.24.0
 These host ports must be free.
 
 ### Output
-The run ends with a summary like this (format only, values depend on the run):
+The run ends with a summary like this one, from CI:
 ```
 TEST SUMMARY
 PASS - Start Node 1: http://127.0.0.1:21161
