@@ -6,10 +6,10 @@ A small Python script that spins up two [nwaku](https://github.com/logos-messagi
 1. Node 1 starts and its REST API answers
 2. Node 2 starts, bootstrapping discovery from Node 1's ENR
 3. Both nodes subscribe to the content topic `/my-app/2/chatroom-1/proto`
-4. Both nodes see at least one peer
+4. Both nodes have at least one connected peer
 5. A message published on Node 1 is received by Node 2 (polled for up to 20s)
 
-Containers and the `waku` Docker network are always cleaned up, and the script exits non-zero if any check fails.
+Containers are always removed (also on Ctrl+C or SIGTERM), the `waku` Docker network is removed if the script created it, and the script exits non-zero if any check fails.
 
 ### Requirements
 - Docker (daemon running)
