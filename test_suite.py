@@ -35,6 +35,7 @@ class WakuNodeManager:
         self.container_name_node1 = "waku_node1"
         self.container_name_node2 = "waku_node2"
         self.test_results = []
+        self.created_network = False
 
     def node_args(self):
         return [
@@ -144,6 +145,7 @@ class WakuNodeManager:
                 elif result.returncode != 0:
                     raise subprocess.CalledProcessError(result.returncode, result.args, result.stdout, result.stderr)
 
+                self.created_network = True
                 logger.info("Docker network created successfully")
                 return True
             except subprocess.CalledProcessError as e:
@@ -154,6 +156,8 @@ class WakuNodeManager:
             return True
 
     def delete_docker_network(self):
+        if not self.created_network:
+            return  # never delete a network this run did not create
         logger.info("Deleting Docker network...")
         # --rm removal happens just after stop, so retry briefly if endpoints remain
         for attempt in range(3):
