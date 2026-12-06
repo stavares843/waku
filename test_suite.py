@@ -78,8 +78,34 @@ class WakuNodeManager:
         if not enr_uri:
             logger.error("Cannot start Node 2 without Node 1's ENR URI")
             return False
+        # Node 1 listens on 0.0.0.0, so its ENR advertises no usable IP.
+        # Dial it directly as a static peer using its address on the Docker network.
+        node1_addr = self.get_node1_multiaddr()
+        if not node1_addr:
+            logger.error("Cannot start Node 2 without Node 1's address")
+            return False
         return self.start_node(self.container_name_node2, 21171,
-                               [f"--discv5-bootstrap-node={enr_uri}"])
+                               [f"--discv5-bootstrap-node={enr_uri}",
+                                f"--staticnode={node1_addr}"])
+
+    def get_node1_multiaddr(self):
+        ip = subprocess.run(
+            ["docker", "inspect", "-f",
+             "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}",
+             self.container_name_node1],
+            capture_output=True, text=True).stdout.strip()
+        try:
+            info = requests.get(f"{self.base_url_node1}/debug/v1/info", timeout=10).json()
+        except (requests.exceptions.RequestException, ValueError) as e:
+            logger.error(f"Failed to read Node 1 info: {e}")
+            return None
+        peer_ids = [a.split("/p2p/")[-1] for a in info.get("listenAddresses", []) if "/p2p/" in a]
+        if not ip or not peer_ids:
+            logger.error(f"Node 1 address incomplete: ip={ip!r}, peer ids={peer_ids}")
+            return None
+        addr = f"/ip4/{ip}/tcp/21162/p2p/{peer_ids[0]}"
+        logger.info(f"Node 1 address: {addr}")
+        return addr
 
     def stop_waku_node(self, container_name):
         # Containers run with --rm, so stopping also removes them.
