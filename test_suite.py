@@ -1,5 +1,6 @@
 import base64
 import logging
+import os
 import subprocess
 import sys
 import time
@@ -22,7 +23,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-NWAKU_IMAGE = "wakuorg/nwaku:v0.24.0"
+NWAKU_IMAGE = os.environ.get("NWAKU_IMAGE", "wakuorg/nwaku:v0.24.0")
 NETWORK_NAME = "waku"
 
 
@@ -313,7 +314,7 @@ def run_tests(manager, test_topic):
 def main():
     manager = WakuNodeManager()
     test_topic = "/my-app/2/chatroom-1/proto"
-    logger.info("Starting Waku Node Test Suite")
+    logger.info(f"Starting Waku Node Test Suite with image {NWAKU_IMAGE}")
     logger.info("=" * 60)
 
     try:
